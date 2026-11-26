@@ -1,6 +1,5 @@
 
 from PIL import Image
-import os
 
 def create_magnified_images(ws, x0, y0, xstep, ystep, dx, dy, scale1, scale2, imgSize):
   """
@@ -44,8 +43,6 @@ def create_magnified_images(ws, x0, y0, xstep, ystep, dx, dy, scale1, scale2, im
       imgFile2 = f"image_{ix}_{iy}_{scale2}.png"
 
       # Assume saveViewImage is a defined function in your environment
-      # ws.saveViewImage(imgFile1, imagesize=imgSize, location=(x, y), scale=scale1)
-      # ws.saveViewImage(imgFile2, imagesize=imgSize, location=(x, y), scale=scale2)
       ws.saveViewImage(imgFile1, imagesize=imgSize, location=(x, y), scale=scale1)
       ws.saveViewImage(imgFile2, imagesize=imgSize, location=(x, y), scale=scale2)
 
@@ -119,6 +116,3 @@ class DummyWorkspace:
 ws = DummyWorkspace( "..\img\chipmunk.png" )
 
 create_magnified_images(ws, x0, y0, xstep, ystep, dx, dy, scale1, scale2, imgSize)
-
-# from google.colab import files
-# files.download('magnified_images.html')
