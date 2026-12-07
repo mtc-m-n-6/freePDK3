@@ -65,16 +65,6 @@ def create_magnified_images(ws, x0, y0, xstep, ystep, dx, dy, scale1, scale2, im
   with open("magnified_images.html", "w") as f:
     f.write(html_content)
 
-x0 = 0
-y0 = 0
-xstep = 10
-ystep = 10
-dx = 102.4
-dy = 102.4
-scale1 = 2
-scale2 = 4
-img_size = (1024, 1024) #Example size
-
 class DummyWorkspace:
   def __init__(self, image_path):
     """画像ファイルを読み込むクラス"""
@@ -113,6 +103,15 @@ class DummyWorkspace:
     # 画像を保存
     resized_img.save(output_path)
 
-ws = DummyWorkspace( "..\img\chipmunk.png" )
-
-create_magnified_images(ws, x0, y0, xstep, ystep, dx, dy, scale1, scale2, img_size)
+if __name__ == "__main__":
+  ws = DummyWorkspace( "..\img\chipmunk.png" )
+  x0 = 0
+  y0 = 0
+  xstep = 10
+  ystep = 10
+  dx = 102.4
+  dy = 102.4
+  scale1 = 2
+  scale2 = 4
+  img_size = (1024, 1024) #Example size
+  create_magnified_images(ws, x0, y0, xstep, ystep, dx, dy, scale1, scale2, img_size)
