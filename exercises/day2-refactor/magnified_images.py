@@ -1,7 +1,7 @@
 
 from PIL import Image
 
-def create_magnified_images(ws, x0, y0, xstep, ystep, dx, dy, scale1, scale2, imgSize):
+def create_magnified_images(ws, x0, y0, xstep, ystep, dx, dy, scale1, scale2, img_size):
   """
   Creates magnified images of multiple points on a 2D drawing.
 
@@ -15,7 +15,7 @@ def create_magnified_images(ws, x0, y0, xstep, ystep, dx, dy, scale1, scale2, im
     dy: The step interval in the y-direction.
     scale1: The first magnification factor.
     scale2: The second magnification factor.
-    imgSize: The size of the output image file.
+    img_size: The size of the output image file.
   """
 
   html_content = """
@@ -39,20 +39,20 @@ def create_magnified_images(ws, x0, y0, xstep, ystep, dx, dy, scale1, scale2, im
       y = y0 + iy * dy
 
       # Create image files with different scales
-      imgFile1 = f"image_{ix}_{iy}_{scale1}.png"
-      imgFile2 = f"image_{ix}_{iy}_{scale2}.png"
+      img_file1 = f"image_{ix}_{iy}_{scale1}.png"
+      img_file2 = f"image_{ix}_{iy}_{scale2}.png"
 
       # Assume saveViewImage is a defined function in your environment
-      ws.saveViewImage(imgFile1, imagesize=imgSize, location=(x, y), scale=scale1)
-      ws.saveViewImage(imgFile2, imagesize=imgSize, location=(x, y), scale=scale2)
+      ws.saveViewImage(img_file1, imagesize=img_size, location=(x, y), scale=scale1)
+      ws.saveViewImage(img_file2, imagesize=img_size, location=(x, y), scale=scale2)
 
       # Add image to the HTML
       html_content += f"""
       <tr>
         <td>{x}</td>
         <td>{y}</td>
-        <td><img src="{imgFile1}" width="320"></td>
-        <td><img src="{imgFile2}" width="320"></td>
+        <td><img src="{img_file1}" width="320"></td>
+        <td><img src="{img_file2}" width="320"></td>
       </tr>
       """
 
@@ -73,7 +73,7 @@ dx = 102.4
 dy = 102.4
 scale1 = 2
 scale2 = 4
-imgSize = (1024, 1024) #Example size
+img_size = (1024, 1024) #Example size
 
 class DummyWorkspace:
   def __init__(self, image_path):
@@ -115,4 +115,4 @@ class DummyWorkspace:
 
 ws = DummyWorkspace( "..\img\chipmunk.png" )
 
-create_magnified_images(ws, x0, y0, xstep, ystep, dx, dy, scale1, scale2, imgSize)
+create_magnified_images(ws, x0, y0, xstep, ystep, dx, dy, scale1, scale2, img_size)
