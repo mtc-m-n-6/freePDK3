@@ -1,12 +1,11 @@
 
 from PIL import Image
 
-def create_magnified_images(ws, x0, y0, xstep, ystep, dx, dy, scale1, scale2, img_size):
+def create_image_data_list(x0,y0,xstep,ystep,dx,dy,scale1,scale2):
   """
-  Creates magnified images of multiple points on a 2D drawing.
+  Build the position and file names of each magnified image.
 
   Args:
-    ws: The drawing data.
     x0: The starting x-coordinate.
     y0: The starting y-coordinate.
     xstep: The number of steps in the x-direction.
@@ -15,9 +14,32 @@ def create_magnified_images(ws, x0, y0, xstep, ystep, dx, dy, scale1, scale2, im
     dy: The step interval in the y-direction.
     scale1: The first magnification factor.
     scale2: The second magnification factor.
-    img_size: The size of the output image file.
+  Returns:
+    list[dict]: One item per grid point, in x-major order.
+    Each dict has the keys:
+      x,y: Center Coordinate of the grid point.
+      file1: Output file name for scale1.
+      file2: Output file name for scale2.
   """
+  img_data_list=[]
+  for ix in range(xstep):
+    for iy in range(ystep):
+      x = x0+ix*dx
+      y = y0+iy*dy
+      img_file1 = f"image_{ix}_{iy}_{scale1}.png"
+      img_file2 = f"image_{ix}_{iy}_{scale2}.png"
+      img_data_list.append({"x":x,"y":y,"file1":img_file1,"file2":img_file2})
+  return img_data_list
 
+def create_html_content(img_data_list):
+  """
+  Build the HTML text of the image list. Does not write a file.
+
+  Args:
+    img_data_list: List of dicts from create_image_data_list().
+  Returns:
+    str: The HTML text.
+  """
   html_content = """
   <html>
   <head>
@@ -33,26 +55,14 @@ def create_magnified_images(ws, x0, y0, xstep, ystep, dx, dy, scale1, scale2, im
       </tr>
   """
 
-  for ix in range(xstep):
-    for iy in range(ystep):
-      x = x0 + ix * dx
-      y = y0 + iy * dy
-
-      # Create image files with different scales
-      img_file1 = f"image_{ix}_{iy}_{scale1}.png"
-      img_file2 = f"image_{ix}_{iy}_{scale2}.png"
-
-      # Assume saveViewImage is a defined function in your environment
-      ws.saveViewImage(img_file1, imagesize=img_size, location=(x, y), scale=scale1)
-      ws.saveViewImage(img_file2, imagesize=img_size, location=(x, y), scale=scale2)
-
-      # Add image to the HTML
-      html_content += f"""
+  for img_data in img_data_list:
+    # Add image to the HTML
+    html_content += f"""
       <tr>
-        <td>{x}</td>
-        <td>{y}</td>
-        <td><img src="{img_file1}" width="320"></td>
-        <td><img src="{img_file2}" width="320"></td>
+        <td>{img_data["x"]}</td>
+        <td>{img_data["y"]}</td>
+        <td><img src="{img_data["file1"]}" width="320"></td>
+        <td><img src="{img_data["file2"]}" width="320"></td>
       </tr>
       """
 
@@ -61,9 +71,45 @@ def create_magnified_images(ws, x0, y0, xstep, ystep, dx, dy, scale1, scale2, im
   </body>
   </html>
   """
+  return html_content
 
+def create_image_list(img_data_list):
+  """
+  Write the image list HTML to "magnified_images.html" in the current directory.
+
+  Args:
+    img_data_list: List of dicts from create_image_data_list().
+  """
+  html_content = create_html_content(img_data_list)
   with open("magnified_images.html", "w") as f:
     f.write(html_content)
+
+def create_magnified_images(ws, x0, y0, xstep, ystep, dx, dy, scale1, scale2, img_size):
+  """
+  Creates magnified images of multiple points on a 2D drawing and writes the image list HTML.
+
+  Args:
+    ws: The drawing data.
+    x0: The starting x-coordinate.
+    y0: The starting y-coordinate.
+    xstep: The number of steps in the x-direction.
+    ystep: The number of steps in the y-direction.
+    dx: The step interval in the x-direction.
+    dy: The step interval in the y-direction.
+    scale1: The first magnification factor.
+    scale2: The second magnification factor.
+    img_size: The size of the output image file.
+  """
+
+  img_data_list = create_image_data_list(x0,y0,xstep,ystep,dx,dy,scale1,scale2)
+  # Create image files with different scales
+  for img_data in img_data_list:
+    x = img_data["x"]
+    y = img_data["y"]
+    # Assume saveViewImage is a defined function in your environment
+    ws.saveViewImage(img_data["file1"], imagesize=img_size, location=(x, y), scale=scale1)
+    ws.saveViewImage(img_data["file2"], imagesize=img_size, location=(x, y), scale=scale2)
+  create_image_list(img_data_list)
 
 class DummyWorkspace:
   def __init__(self, image_path):
